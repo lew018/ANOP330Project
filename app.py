@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 
 # 1. Page Config & Title
-st.set_page_config(page_title="Hotel Reservation Batch Predictor", page_icon="🏨", layout="wide")
+st.set_page_config(page_title="Hotel Reservation Batch Predictor", layout="wide")
 
 # ---- STYLING ONLY (no logic below this block is affected) ----
 st.markdown("""
@@ -85,7 +85,7 @@ button[data-baseweb="tab"] { font-weight: 600; }
 """, unsafe_allow_html=True)
 # ---- END STYLING ----
 
-st.title("🏨 Hotel Reservation Batch Cancellation Predictor")
+st.title("Hotel Reservation Batch Cancellation Predictor")
 st.markdown("""
 <div class="intro-card">
 This application allows revenue managers to upload a batch file of reservations, apply our optimized Decision Tree model,
@@ -105,7 +105,7 @@ def load_model():
         with open(model_file, "rb") as file:
             return pickle.load(file)
     except FileNotFoundError:
-        st.error("⚠️ Error: 'model.pkl' not found. Please ensure it is saved in the same folder as this application script.")
+        st.error("Error: 'model.pkl' not found. Please ensure it is saved in the same folder as this application script.")
         return None
 
 model = load_model()
@@ -131,14 +131,14 @@ def preprocess_batch(df_input):
 
 if model is not None:
     with st.container(border=True):
-        st.subheader("📂 Upload Your Booking Batch File")
+        st.subheader("Upload Your Booking Batch File")
         st.markdown("Upload your dataset containing at least: `lead_time`, `origin_portugal` (0 or 1), `required_car_parking_spaces`, `total_of_special_requests`, `market_segment`, and `deposit_type`.")
         uploaded_file = st.file_uploader("Choose a CSV file", type=["csv"])
 
     if uploaded_file is not None:
         try:
             df_raw = pd.read_csv(uploaded_file)
-            st.success("✅ File successfully uploaded!")
+            st.success("File successfully uploaded!")
             st.write("### Preview of Uploaded Data", df_raw.head())
 
             # Verify if required predictors exist
@@ -146,7 +146,7 @@ if model is not None:
             missing_cols = [col for col in required_cols if col not in df_raw.columns]
 
             if missing_cols:
-                st.error(f"❌ Error: Your uploaded file is missing the following columns: {missing_cols}")
+                st.error(f"Error: Your uploaded file is missing the following columns: {missing_cols}")
             else:
                 # Run preprocessing & predicting
                 df_processed = preprocess_batch(df_raw)
@@ -167,14 +167,14 @@ if model is not None:
                 cancellation_rate = total_cancellations / total_bookings
 
                 st.divider()
-                st.subheader("📈 Summary Statistics for Revenue Manager")
+                st.subheader("Summary Statistics for Revenue Manager")
 
                 col1, col2, col3 = st.columns(3)
                 col1.metric(label="Total Bookings Uploaded", value=f"{total_bookings:,}")
                 col2.metric(label="Predicted Cancellations", value=f"{total_cancellations:,}")
                 col3.metric(label="Projected Cancellation Rate", value=f"{cancellation_rate:.1%}")
 
-                st.warning(f"💡 **Actionable Strategy:** We recommend overbooking up to **{total_cancellations:,} rooms** to balance out the predicted cancellations.")
+                st.warning(f"**Actionable Strategy:** We recommend overbooking up to **{total_cancellations:,} rooms** to balance out the predicted cancellations.")
 
                 # Filter down to predicted cancelations only
                 high_risk_df = df_results[df_results['Will Cancel? (Threshold 0.34)'] == 'Yes'].sort_values(
@@ -182,14 +182,14 @@ if model is not None:
                 )
 
                 st.divider()
-                tab_risk, tab_all = st.tabs(["🚨 High-Risk Reservations", "📋 Full Predictions"])
+                tab_risk, tab_all = st.tabs(["High-Risk Reservations", "Full Predictions"])
 
                 with tab_risk:
                     st.write("Below is a filtered list of only the individual reservations predicted to cancel. These should be monitored closely:")
                     if not high_risk_df.empty:
                         st.dataframe(high_risk_df)
                     else:
-                        st.success("✅ No high-risk cancellations predicted in this batch!")
+                        st.success("No high-risk cancellations predicted in this batch!")
 
                 with tab_all:
                     st.dataframe(df_results)
@@ -197,11 +197,11 @@ if model is not None:
                 # Enable results download
                 csv_download = df_results.to_csv(index=False).encode('utf-8')
                 st.download_button(
-                    label="📥 Download Prediction Results as CSV",
+                    label="Download Prediction Results as CSV",
                     data=csv_download,
                     file_name="hotel_batch_predictions.csv",
                     mime="text/csv"
                 )
 
         except Exception as e:
-            st.error(f"❌ There was an error processing the file: {e}")
+            st.error(f"There was an error processing the file: {e}")
