@@ -18,21 +18,20 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 
 /* Gradient title */
 h1 {
-    background: linear-gradient(90deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #14532D;
     font-weight: 700;
     letter-spacing: -0.02em;
 }
-h2, h3 { font-weight: 600; color: #1E293B; }
+h2, h3 { font-weight: 600; color: #1F2937; }
 
 /* Intro card */
 .intro-card {
-    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
-    border: 1px solid #E0E7FF;
-    border-radius: 16px;
+    background: #ECF4EE;
+    border: 1px solid #D5E3D9;
+    border-left: 5px solid #14532D;
+    border-radius: 12px;
     padding: 1.25rem 1.5rem;
-    color: #334155;
+    color: #374151;
     font-size: 1.02rem;
     line-height: 1.6;
     margin-bottom: 1.5rem;
@@ -41,42 +40,42 @@ h2, h3 { font-weight: 600; color: #1E293B; }
 /* Metric cards */
 [data-testid="stMetric"] {
     background: white;
-    border: 1px solid #E2E8F0;
-    border-radius: 16px;
+    border: 1px solid #D5E3D9;
+    border-radius: 12px;
     padding: 1.25rem 1.5rem;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+    box-shadow: 0 2px 8px rgba(20, 83, 45, 0.08);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 [data-testid="stMetric"]:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15);
+    box-shadow: 0 6px 16px rgba(20, 83, 45, 0.15);
 }
-[data-testid="stMetricValue"] { color: #4F46E5; font-weight: 700; }
+[data-testid="stMetricValue"] { color: #14532D; font-weight: 700; }
 
 /* File uploader */
 [data-testid="stFileUploader"] section {
     background: white;
-    border: 2px dashed #A5B4FC;
-    border-radius: 16px;
+    border: 2px dashed #86B79A;
+    border-radius: 12px;
 }
 
 /* Bordered containers */
-[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 16px; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 12px; }
 
 /* Buttons */
 .stDownloadButton button, .stButton button {
-    background: linear-gradient(90deg, #6366F1, #8B5CF6);
+    background: #14532D;
     color: white;
     border: none;
-    border-radius: 10px;
+    border-radius: 8px;
     padding: 0.6rem 1.4rem;
     font-weight: 600;
     transition: opacity 0.15s ease;
 }
-.stDownloadButton button:hover, .stButton button:hover { opacity: 0.9; color: white; }
+.stDownloadButton button:hover, .stButton button:hover { background: #166534; color: white; }
 
 /* Tables, alerts, tabs */
-[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0; }
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; border: 1px solid #D5E3D9; }
 [data-testid="stAlert"] { border-radius: 12px; }
 button[data-baseweb="tab"] { font-weight: 600; }
 
