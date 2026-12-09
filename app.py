@@ -5,12 +5,94 @@ import numpy as np
 from pathlib import Path
 
 # 1. Page Config & Title
-st.set_page_config(page_title="Hotel Reservation Batch Predictor", layout="wide")
+st.set_page_config(page_title="Hotel Reservation Batch Predictor", page_icon="🏨", layout="wide")
+
+# ---- STYLING ONLY (no logic below this block is affected) ----
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+
+.block-container { padding-top: 2.5rem; max-width: 1200px; }
+
+/* Gradient title */
+h1 {
+    background: linear-gradient(90deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+h2, h3 { font-weight: 600; color: #1E293B; }
+
+/* Intro card */
+.intro-card {
+    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
+    border: 1px solid #E0E7FF;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    color: #334155;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+[data-testid="stMetric"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15);
+}
+[data-testid="stMetricValue"] { color: #4F46E5; font-weight: 700; }
+
+/* File uploader */
+[data-testid="stFileUploader"] section {
+    background: white;
+    border: 2px dashed #A5B4FC;
+    border-radius: 16px;
+}
+
+/* Bordered containers */
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 16px; }
+
+/* Buttons */
+.stDownloadButton button, .stButton button {
+    background: linear-gradient(90deg, #6366F1, #8B5CF6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.4rem;
+    font-weight: 600;
+    transition: opacity 0.15s ease;
+}
+.stDownloadButton button:hover, .stButton button:hover { opacity: 0.9; color: white; }
+
+/* Tables, alerts, tabs */
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0; }
+[data-testid="stAlert"] { border-radius: 12px; }
+button[data-baseweb="tab"] { font-weight: 600; }
+
+/* Hide default Streamlit chrome */
+#MainMenu, footer { visibility: hidden; }
+</style>
+""", unsafe_allow_html=True)
+# ---- END STYLING ----
+
 st.title("🏨 Hotel Reservation Batch Cancellation Predictor")
-st.write("""
+st.markdown("""
+<div class="intro-card">
 This application allows revenue managers to upload a batch file of reservations, apply our optimized Decision Tree model,
 view aggregate statistics, and identify exactly which bookings are highly likely to cancel.
-""")
+</div>
+""", unsafe_allow_html=True)
 
 # 2. Load the pre-trained Decision Tree model
 @st.cache_resource
@@ -49,10 +131,10 @@ def preprocess_batch(df_input):
     return processed
 
 if model is not None:
-    st.subheader("📂 Upload Your Booking Batch File")
-    st.markdown("Upload your dataset containing at least: `lead_time`, `origin_portugal` (0 or 1), `required_car_parking_spaces`, `total_of_special_requests`, `market_segment`, and `deposit_type`.")
-
-    uploaded_file = st.file_uploader("Choose a CSV file", type=["csv"])
+    with st.container(border=True):
+        st.subheader("📂 Upload Your Booking Batch File")
+        st.markdown("Upload your dataset containing at least: `lead_time`, `origin_portugal` (0 or 1), `required_car_parking_spaces`, `total_of_special_requests`, `market_segment`, and `deposit_type`.")
+        uploaded_file = st.file_uploader("Choose a CSV file", type=["csv"])
 
     if uploaded_file is not None:
         try:
@@ -85,7 +167,7 @@ if model is not None:
                 total_cancellations = sum(predictions)
                 cancellation_rate = total_cancellations / total_bookings
 
-                st.markdown("--- ")
+                st.divider()
                 st.subheader("📈 Summary Statistics for Revenue Manager")
 
                 col1, col2, col3 = st.columns(3)
@@ -95,24 +177,23 @@ if model is not None:
 
                 st.warning(f"💡 **Actionable Strategy:** We recommend overbooking up to **{total_cancellations:,} rooms** to balance out the predicted cancellations.")
 
-                # NEW SECTION: View and Flag specific cancelations
-                st.markdown("--- ")
-                st.subheader("🚨 High-Risk Reservations to Watch Out For")
-                st.write("Below is a filtered list of only the individual reservations predicted to cancel. These should be monitored closely:")
-
                 # Filter down to predicted cancelations only
                 high_risk_df = df_results[df_results['Will Cancel? (Threshold 0.34)'] == 'Yes'].sort_values(
                     by='Cancellation Probability', ascending=False
                 )
 
-                if not high_risk_df.empty:
-                    st.dataframe(high_risk_df)
-                else:
-                    st.success("✅ No high-risk cancellations predicted in this batch!")
+                st.divider()
+                tab_risk, tab_all = st.tabs(["🚨 High-Risk Reservations", "📋 Full Predictions"])
 
-                st.markdown("--- ")
-                st.subheader("📋 Full Processed Predictions Output")
-                st.dataframe(df_results)
+                with tab_risk:
+                    st.write("Below is a filtered list of only the individual reservations predicted to cancel. These should be monitored closely:")
+                    if not high_risk_df.empty:
+                        st.dataframe(high_risk_df)
+                    else:
+                        st.success("✅ No high-risk cancellations predicted in this batch!")
+
+                with tab_all:
+                    st.dataframe(df_results)
 
                 # Enable results download
                 csv_download = df_results.to_csv(index=False).encode('utf-8')
